@@ -70,6 +70,20 @@ contentParagraphs =
     ? contentParagraphs.slice(1)
     : ["No content available."];
 
+// 短章节不插中间广告，避免正文被广告打断
+const MIN_MID_AD_WORDS = 1500;
+const MIN_MID_AD_PARAGRAPHS = 6;
+const showMidAd =
+  currentChapter.wordCount > MIN_MID_AD_WORDS &&
+  contentParagraphs.length > MIN_MID_AD_PARAGRAPHS;
+const midParagraphIndex = Math.floor(contentParagraphs.length / 2);
+const firstHalfParagraphs = showMidAd
+  ? contentParagraphs.slice(0, midParagraphIndex)
+  : contentParagraphs;
+const secondHalfParagraphs = showMidAd
+  ? contentParagraphs.slice(midParagraphIndex)
+  : [];
+
 // JSON-LD
 const jsonLd = {
   "@context": "https://schema.org",
@@ -336,8 +350,10 @@ Astro.response.headers.set(
     >
       <Banner320X50 class="block md:hidden" mediaQuery="(max-width: 767px)" />
       <Banner728X90 class="hidden md:block" mediaQuery="(min-width: 768px)" />
-      {contentParagraphs.map((p) => <p class="whitespace-pre-wrap">{p}</p>)}
-      <Banner300X250 />
+      {firstHalfParagraphs.map((p) => <p class="whitespace-pre-wrap">{p}</p>)}
+      {showMidAd && <Banner300X250 class="my-6" />}
+      {secondHalfParagraphs.map((p) => <p class="whitespace-pre-wrap">{p}</p>)}
+      <Banner300X250 class="mt-6" />
     </article>
 
     {/* 底部导航控制 */}

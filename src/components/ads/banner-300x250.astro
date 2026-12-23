@@ -46,11 +46,15 @@ const shouldLoadAds =
           const slots = document.querySelectorAll("[data-ad-slot-300x250]");
 
           slots.forEach((slot) => {
+            if (slot.getAttribute("data-ad-loaded") === "1") return;
+
             const query = slot.getAttribute("data-ad-media-query");
             if (query && !window.matchMedia(query).matches) {
               slot.innerHTML = "";
               return;
             }
+
+            slot.setAttribute("data-ad-loaded", "1");
 
             queueAdLoad(
               slot,
