@@ -97,7 +97,9 @@ export function AddToLibraryButton({ novelId }: { novelId: string }) {
       </button>
 
       <Dialog open={showAuthDialog} onOpenChange={setShowAuthDialog}>
-        <DialogTitle className="sr-only">Sign in</DialogTitle>
+        <DialogTitle asChild>
+          <span className="sr-only">Sign in</span>
+        </DialogTitle>
         <DialogContent className="sm:max-w-[400px] border-border/40 bg-card/95 backdrop-blur-xl shadow-2xl p-6">
           <AuthForm
             subtitle="Keep reading where you left off on any device"

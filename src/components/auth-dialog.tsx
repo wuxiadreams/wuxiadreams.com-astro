@@ -21,7 +21,9 @@ export function AuthDialog({
         <button className={triggerClassName}>{triggerText}</button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-[400px] border-border/40 bg-card/95 backdrop-blur-xl shadow-2xl p-6">
-        <DialogTitle className="sr-only">Sign in</DialogTitle>
+        <DialogTitle asChild>
+          <span className="sr-only">Sign in</span>
+        </DialogTitle>
         <AuthForm
           isAdmin={isAdmin}
           subtitle={subtitle}
