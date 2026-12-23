@@ -197,9 +197,12 @@ Astro.response.headers.set(
 
             {
               novelData.titleAlt && (
-                <h2 class="mt-2 text-lg text-muted-foreground">
-                  {novelData.titleAlt}
-                </h2>
+                <div class="mt-3 flex items-start gap-2 text-sm">
+                  <span class="shrink-0 font-medium text-foreground">
+                    Also Known As:
+                  </span>
+                  <span class="text-muted-foreground">{novelData.titleAlt}</span>
+                </div>
               )
             }
 
