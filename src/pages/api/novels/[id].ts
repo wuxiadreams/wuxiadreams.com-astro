@@ -293,6 +293,9 @@ export async function DELETE(context) {
       await context.callAction(actions.chapterManagement.deleteChapterFiles, {
         novelId,
       });
+      await context.callAction(actions.chapterManagement.deleteNovelAudioFiles, {
+        novelId,
+      });
     } catch (e) {
       console.error("删除关联文件失败:", e);
     }

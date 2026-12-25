@@ -12,9 +12,11 @@ import { ChapterListDialog } from "./chapter-list-dialog";
 export function ChaptersInfo({
   novelId,
   chapterCount,
+  r2Domain,
 }: {
   novelId: string;
   chapterCount: number;
+  r2Domain: string;
 }) {
   const [isChapterDialogOpen, setIsChapterDialogOpen] = useState(false);
 
@@ -29,7 +31,7 @@ export function ChaptersInfo({
       <CardContent>
         <div className="flex flex-col gap-4">
           <p className="text-sm font-medium">章节总数：{chapterCount}</p>
-          <ChapterListDialog novelId={novelId} />
+          <ChapterListDialog novelId={novelId} r2Domain={r2Domain} />
           <ChapterAddDialog
             novelId={novelId}
             chapterCount={chapterCount}

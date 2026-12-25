@@ -141,6 +141,13 @@
       "when": 1798185949775,
       "tag": "0019_tough_morph",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1798187767591,
+      "tag": "0020_classy_ender_wiggin",
+      "breakpoints": true
     }
   ]
 }

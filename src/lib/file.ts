@@ -2,6 +2,15 @@ export function formatImageUrl(domain: string, url: string, updatedAt?: Date) {
   return `https://${domain}/${url}${updatedAt ? `?v=${updatedAt.getTime()}` : ""}`;
 }
 
+export function getChapterAudioKey(novelId: string, chapterNumber: number) {
+  return `audio/${novelId}/${chapterNumber}.mp3`;
+}
+
+export function parseChapterNumberFromFilename(filename: string) {
+  const match = filename.match(/^(\d+(?:\.\d+)?)/);
+  return match ? parseFloat(match[1]) : null;
+}
+
 /**
  * 统计文本中的【词语数量 (Token Count)】。
  * * 计算方式：将文本内容按非词语边界（如空格、标点）分割，统计有效的词语单元数量。

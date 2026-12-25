@@ -1,10 +1,12 @@
-import { useState, useRef } from "react";
+import { useState, useRef, type ChangeEvent } from "react";
 import { useStore } from "@nanostores/react";
 import { reactQueryClient } from "@/stores/query";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { List } from "lucide-react";
 import { actions } from "astro:actions";
 import { toast } from "sonner";
+import { formatImageUrl } from "@/lib/file";
+import { uploadChapterAudioFile } from "./chapter-audio-uploader";
 import {
   Dialog,
   DialogContent,
@@ -42,7 +44,13 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 
-export function ChapterListDialog({ novelId }: { novelId: string }) {
+export function ChapterListDialog({
+  novelId,
+  r2Domain,
+}: {
+  novelId: string;
+  r2Domain: string;
+}) {
   const [open, setOpen] = useState(false);
   const [page, setPage] = useState<number>(1);
   const pageSize = 10;
@@ -141,10 +149,61 @@ export function ChapterListDialog({ novelId }: { novelId: string }) {
 
   // 跳转
   const inputRef = useRef<HTMLInputElement>(null);
+  const audioInputRef = useRef<HTMLInputElement>(null);
+  const [audioUploadingId, setAudioUploadingId] = useState<string | null>(null);
   const handleJump = () => {
     if (inputRef.current) {
       const toPage = Number(inputRef.current.value);
       setPage(Math.max(1, Math.min(toPage, totalPages)));
+    }
+  };
+
+  const refreshChapterList = () => {
+    queryClient.invalidateQueries({ queryKey: ["novel", novelId] });
+    queryClient.invalidateQueries({
+      queryKey: ["chapterList", novelId, page, pageSize],
+    });
+  };
+
+  const handleAudioFileChange = async (
+    event: ChangeEvent<HTMLInputElement>,
+  ) => {
+    const file = event.target.files?.[0];
+    const chapter = chapters.find((item) => item.id === currentId);
+    event.target.value = "";
+
+    if (!file || !chapter) return;
+
+    setAudioUploadingId(chapter.id);
+    try {
+      await uploadChapterAudioFile({
+        novelId,
+        chapterNumber: chapter.number,
+        file,
+      });
+      toast.success(chapter.audioFileKey ? "音频替换成功" : "音频上传成功");
+      refreshChapterList();
+    } catch (error: any) {
+      toast.error(error.message || "音频上传失败");
+    } finally {
+      setAudioUploadingId(null);
+    }
+  };
+
+  const handleDeleteAudio = async (chapterId: string) => {
+    setActionType("deleteAudio");
+    setCurrentId(chapterId);
+    try {
+      const result = await actions.chapterManagement.deleteChapterAudio({
+        chapterId,
+      });
+      if (result.error) {
+        throw new Error(result.error.message || "删除音频失败");
+      }
+      toast.success("音频已删除");
+      refreshChapterList();
+    } catch (error: any) {
+      toast.error(error.message || "删除音频失败");
     }
   };
 
@@ -163,9 +222,16 @@ export function ChapterListDialog({ novelId }: { novelId: string }) {
           </Button>
         </DialogTrigger>
         <DialogContent
-          className="w-full md:min-w-2xl"
+          className="w-full md:min-w-4xl"
           onInteractOutside={(e) => e.preventDefault()}
         >
+          <input
+            ref={audioInputRef}
+            type="file"
+            accept=".mp3,audio/mpeg"
+            className="hidden"
+            onChange={(event) => void handleAudioFileChange(event)}
+          />
           <DialogHeader>
             <DialogTitle>章节列表</DialogTitle>
             <DialogDescription>
@@ -181,20 +247,21 @@ export function ChapterListDialog({ novelId }: { novelId: string }) {
                   <TableHead>标题</TableHead>
                   <TableHead>字数</TableHead>
                   <TableHead>状态</TableHead>
+                  <TableHead>音频</TableHead>
                   <TableHead>操作</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {isLoading ? (
                   <TableRow>
-                    <TableCell colSpan={5} className="h-24 text-center">
+                    <TableCell colSpan={6} className="h-24 text-center">
                       <Spinner className="mx-auto" />
                     </TableCell>
                   </TableRow>
                 ) : chapters.length === 0 ? (
                   <TableRow>
                     <TableCell
-                      colSpan={5}
+                      colSpan={6}
                       className="h-24 text-center text-muted-foreground"
                     >
                       暂无章节数据
@@ -211,7 +278,30 @@ export function ChapterListDialog({ novelId }: { novelId: string }) {
                       <TableCell>
                         {chapter.published ? "已发布" : "未发布"}
                       </TableCell>
-                      <TableCell className="flex items-center gap-2">
+                      <TableCell>
+                        {chapter.audioFileKey ? (
+                          <div className="flex flex-col gap-2">
+                            <span className="text-xs text-green-600">已上传</span>
+                            <audio
+                              controls
+                              preload="none"
+                              className="h-8 w-40"
+                              src={formatImageUrl(
+                                r2Domain,
+                                chapter.audioFileKey,
+                                chapter.updatedAt
+                                  ? new Date(chapter.updatedAt)
+                                  : undefined,
+                              )}
+                            />
+                          </div>
+                        ) : (
+                          <span className="text-xs text-muted-foreground">
+                            未上传
+                          </span>
+                        )}
+                      </TableCell>
+                      <TableCell className="flex flex-wrap items-center gap-2">
                         <Button
                           size="sm"
                           variant={chapter.published ? "secondary" : "default"}
@@ -232,6 +322,31 @@ export function ChapterListDialog({ novelId }: { novelId: string }) {
                         </Button>
                         <Button
                           size="sm"
+                          variant="outline"
+                          className="text-sm cursor-pointer"
+                          disabled={audioUploadingId === chapter.id}
+                          onClick={() => {
+                            setCurrentId(chapter.id);
+                            audioInputRef.current?.click();
+                          }}
+                        >
+                          {audioUploadingId === chapter.id && (
+                            <Spinner className="mr-2 h-3 w-3" />
+                          )}
+                          {chapter.audioFileKey ? "替换音频" : "上传音频"}
+                        </Button>
+                        {chapter.audioFileKey && (
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            className="text-sm cursor-pointer"
+                            onClick={() => void handleDeleteAudio(chapter.id)}
+                          >
+                            删除音频
+                          </Button>
+                        )}
+                        <Button
+                          size="sm"
                           variant="destructive"
                           className="text-sm cursor-pointer"
                           onClick={() => {
@@ -249,7 +364,7 @@ export function ChapterListDialog({ novelId }: { novelId: string }) {
               </TableBody>
               <TableFooter>
                 <TableRow>
-                  <TableCell colSpan={4}>共{totalPages}页</TableCell>
+                  <TableCell colSpan={5}>共{totalPages}页</TableCell>
                   <TableCell className="text-right">当前第{page}页</TableCell>
                 </TableRow>
               </TableFooter>
@@ -314,7 +429,7 @@ export function ChapterListDialog({ novelId }: { novelId: string }) {
               </AlertDialogTitle>
               <AlertDialogDescription>
                 此操作会同步删除该章节关联的 TXT
-                文件，且数据将无法恢复，请谨慎操作。
+                和音频文件，且数据将无法恢复，请谨慎操作。
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>

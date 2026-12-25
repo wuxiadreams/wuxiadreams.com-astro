@@ -1,0 +1,1 @@
+ALTER TABLE `chapter` ADD `audio_file_key` text;

@@ -303,6 +303,7 @@ export const chapter = sqliteTable(
     title: t.text("title").notNull(),
     wordCount: t.integer("word_count").notNull().default(0),
     fileKey: t.text("file_key").notNull(),
+    audioFileKey: t.text("audio_file_key"),
     published: t
       .integer("published", { mode: "boolean" })
       .notNull()

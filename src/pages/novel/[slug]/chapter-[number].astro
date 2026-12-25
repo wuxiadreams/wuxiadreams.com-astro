@@ -5,6 +5,7 @@ import { actions } from "astro:actions";
 import { formatDate } from "@/lib/utils";
 import { formatImageUrl } from "@/lib/file";
 import { ChapterSettings } from "@/components/chapter-settings";
+import { ChapterAudioPlayer } from "@/components/chapter-audio-player";
 import { ChapterIndexDrawer } from "@/components/chapter-index-drawer";
 import { ChapterProgressTracker } from "@/components/chapter-progress-tracker";
 import { SyncProgressPrompt } from "@/components/sync-progress-prompt";
@@ -40,6 +41,20 @@ if (actionError || !chapterDataResult?.data) {
 
 const { novelData, currentChapter, prevChapter, nextChapter, totalChapters } =
   chapterDataResult.data;
+const showAudioPlayer = Boolean(
+  novelData.audioEnabled && currentChapter.audioFileKey,
+);
+const audioSrc =
+  showAudioPlayer && currentChapter.audioFileKey
+    ? formatImageUrl(
+        r2Domain,
+        currentChapter.audioFileKey,
+        currentChapter.updatedAt,
+      )
+    : null;
+const nextChapterUrl = nextChapter
+  ? `/novel/${novelData.slug}/chapter-${nextChapter.number}`
+  : null;
 
 // 4. 从 R2 获取章节内容
 let chapterContent = "";
@@ -157,10 +172,7 @@ Astro.response.headers.set(
     set:html={JSON.stringify(jsonLd)}
   />
 
-  <main
-    class="container mx-auto max-w-4xl px-4 py-8 sm:py-12"
-    data-audio-enabled={novelData.audioEnabled ? "true" : "false"}
-  >
+  <main class="container mx-auto max-w-4xl px-4 py-8 sm:py-12">
     {/* 面包屑导航 */}
     <nav class="mb-8 flex items-center gap-2 text-sm text-muted-foreground">
       <a
@@ -249,6 +261,16 @@ Astro.response.headers.set(
         <span class="ml-1">to navigate</span>
       </div>
     </div>
+
+    {
+      showAudioPlayer && audioSrc && (
+        <ChapterAudioPlayer
+          client:load
+          src={audioSrc}
+          nextUrl={nextChapterUrl}
+        />
+      )
+    }
 
     {/* 顶部导航控制 */}
     <div

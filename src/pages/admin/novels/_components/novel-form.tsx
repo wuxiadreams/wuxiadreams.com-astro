@@ -26,6 +26,7 @@ import { sanitizeSlug } from "@/lib/utils";
 import { MultiSelect } from "./multi-select";
 import { ImageUpload } from "./image-upload";
 import { ChaptersUploader } from "./chapter-uploader";
+import { ChapterAudioUploader } from "./chapter-audio-uploader";
 import { ChaptersInfo } from "./chapter-info";
 import type { Novel } from "@/types/novel";
 
@@ -650,12 +651,24 @@ export default function NovelForm({
                 <ChaptersInfo
                   novelId={novelId}
                   chapterCount={form.watch("chapterCount") || 0}
+                  r2Domain={r2Domain}
                 />
                 <ChaptersUploader
                   locale="zh"
                   novel={
                     { id: novelId, title: initialData?.title || "" } as Novel
                   }
+                  onUploadSuccess={() => {
+                    queryClient.invalidateQueries({
+                      queryKey: ["novel", novelId],
+                    });
+                    queryClient.invalidateQueries({
+                      queryKey: ["chapterList", novelId],
+                    });
+                  }}
+                />
+                <ChapterAudioUploader
+                  novelId={novelId}
                   onUploadSuccess={() => {
                     queryClient.invalidateQueries({
                       queryKey: ["novel", novelId],
