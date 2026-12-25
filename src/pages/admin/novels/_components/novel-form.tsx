@@ -50,6 +50,7 @@ const formSchema = z.object({
   seoDescription: z.string().optional(),
   published: z.boolean().default(false),
   isPinned: z.boolean().default(false),
+  audioEnabled: z.boolean().default(false),
   authors: z.array(z.string()).optional(),
   tags: z.array(z.string()).optional(),
   categories: z.array(z.string()).optional(),
@@ -104,6 +105,7 @@ export default function NovelForm({
     seoDescription: "",
     published: false,
     isPinned: false,
+    audioEnabled: false,
     authors: [],
     tags: [],
     categories: [],
@@ -114,7 +116,10 @@ export default function NovelForm({
 
   useEffect(() => {
     if (fetchedData) {
-      form.reset({ ...fetchedData });
+      form.reset({
+        ...fetchedData,
+        audioEnabled: Boolean(fetchedData.audioEnabled),
+      });
     }
   }, [fetchedData, form]);
 
@@ -553,7 +558,7 @@ export default function NovelForm({
               />
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-6 pt-2">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap gap-6 pt-2">
               <FormField
                 control={form.control}
                 name="status"
@@ -606,6 +611,25 @@ export default function NovelForm({
                     <div className="space-y-0.5">
                       <FormLabel className="text-base">置顶</FormLabel>
                       <FormDescription>显示在首页推荐中</FormDescription>
+                    </div>
+                    <FormControl>
+                      <Switch
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="audioEnabled"
+                render={({ field }) => (
+                  <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4 space-y-0 flex-1">
+                    <div className="space-y-0.5">
+                      <FormLabel className="text-base">音频朗读</FormLabel>
+                      <FormDescription>开启后章节页显示朗读功能</FormDescription>
                     </div>
                     <FormControl>
                       <Switch

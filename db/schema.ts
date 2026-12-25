@@ -141,6 +141,10 @@ export const novel = sqliteTable(
       .integer("published", { mode: "boolean" })
       .notNull()
       .default(false),
+    audioEnabled: t
+      .integer("audio_enabled", { mode: "boolean" })
+      .notNull()
+      .default(false),
     publishedAt: t
       .text("published_at")
       .notNull()

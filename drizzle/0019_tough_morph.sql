@@ -1,0 +1,1 @@
+ALTER TABLE `novel` ADD `audio_enabled` integer DEFAULT false NOT NULL;

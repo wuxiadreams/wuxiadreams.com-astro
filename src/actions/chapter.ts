@@ -107,6 +107,7 @@ export const chapter = {
           reviewCount: novel.reviewCount,
           score: novel.score,
           totalChapters: novel.chapterCount,
+          audioEnabled: novel.audioEnabled,
         })
         .from(novel)
         .where(and(eq(novel.slug, slug), eq(novel.published, true)))
