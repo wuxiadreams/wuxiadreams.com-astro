@@ -200,9 +200,10 @@ export const novelActions = {
       page: z.number().default(1),
       search: z.string().optional(),
       sort: z.enum(["update", "score"]).default("update"),
+      audio: z.boolean().default(false),
       limit: z.number().default(20),
     }),
-    handler: async ({ page, search, sort, limit }) => {
+    handler: async ({ page, search, sort, audio, limit }) => {
       let searchClause = undefined;
       if (search) {
         searchClause = or(
@@ -211,7 +212,11 @@ export const novelActions = {
         );
       }
 
-      const whereClause = and(eq(novel.published, true), searchClause);
+      const whereClause = and(
+        eq(novel.published, true),
+        searchClause,
+        audio ? eq(novel.audioEnabled, true) : undefined,
+      );
 
       let orderByClause = [desc(novel.updatedAt)];
       if (sort === "score") {

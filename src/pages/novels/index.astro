@@ -10,14 +10,39 @@ const url = new URL(Astro.request.url);
 const currentPage = parseInt(url.searchParams.get("page") || "1");
 const searchQuery = url.searchParams.get("q") || "";
 const sortBy = (url.searchParams.get("sort") as "update" | "score") || "update";
+const audioOnly = url.searchParams.get("audio") === "1";
 const pageSize = 20;
 
 const { data, error } = await Astro.callAction(actions.novel.getList, {
   page: currentPage,
   search: searchQuery,
   sort: sortBy,
+  audio: audioOnly,
   limit: pageSize,
 });
+
+const buildListUrl = ({
+  page,
+  sort = sortBy,
+  audio = audioOnly,
+  q = searchQuery,
+}: {
+  page?: number;
+  sort?: "update" | "score";
+  audio?: boolean;
+  q?: string;
+} = {}) => {
+  const nextUrl = new URL(url);
+  if (q) nextUrl.searchParams.set("q", q);
+  else nextUrl.searchParams.delete("q");
+  if (sort && sort !== "update") nextUrl.searchParams.set("sort", sort);
+  else nextUrl.searchParams.delete("sort");
+  if (audio) nextUrl.searchParams.set("audio", "1");
+  else nextUrl.searchParams.delete("audio");
+  if (page && page > 1) nextUrl.searchParams.set("page", String(page));
+  else nextUrl.searchParams.delete("page");
+  return nextUrl.pathname + nextUrl.search;
+};
 
 if (error) {
   console.error("Error fetching novels:", error);
@@ -28,11 +53,7 @@ const novels = data?.novels || [];
 const totalPages = Math.max(1, Math.ceil(totalNovels / pageSize));
 
 // Generate pagination links
-const getPageUrl = (page: number) => {
-  const newUrl = new URL(url);
-  newUrl.searchParams.set("page", page.toString());
-  return newUrl.pathname + newUrl.search;
-};
+const getPageUrl = (page: number) => buildListUrl({ page });
 
 // R2
 const r2Domain = env.R2_DOMAIN;
@@ -43,12 +64,24 @@ Astro.response.headers.set(
 );
 ---
 
-<Layout title="Browse Novels — Wuxia Dreams">
+<Layout
+  title={
+    audioOnly
+      ? "Novels with Audio — Wuxia Dreams"
+      : "Browse Novels — Wuxia Dreams"
+  }
+>
   <main class="mx-auto max-w-6xl px-4 py-12">
     <div class="mb-10">
-      <h1 class="text-3xl font-bold tracking-tight">All Novels</h1>
+      <h1 class="text-3xl font-bold tracking-tight">
+        {audioOnly ? "Listen" : "All Novels"}
+      </h1>
       <p class="mt-2 text-muted-foreground">
-        Browse our entire collection of wuxia, xianxia, and fantasy novels.
+        {
+          audioOnly
+            ? "Novels with chapter audio for listening while you read."
+            : "Browse our entire collection of wuxia, xianxia, and fantasy novels."
+        }
       </p>
     </div>
 
@@ -68,6 +101,7 @@ Astro.response.headers.set(
                 <input type="hidden" name="sort" value={sortBy} />
               )
             }
+            {audioOnly && <input type="hidden" name="audio" value="1" />}
             <button
               type="submit"
               class="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md bg-muted text-muted-foreground transition hover:text-foreground"
@@ -102,7 +136,7 @@ Astro.response.headers.set(
             class="flex items-center rounded-lg border border-border/60 bg-muted/30 p-1 shrink-0 w-full sm:w-auto"
           >
             <a
-              href={`?${searchQuery ? `q=${encodeURIComponent(searchQuery)}&` : ""}sort=update`}
+              href={buildListUrl({ sort: "update" })}
               class={`flex flex-1 justify-center sm:flex-none items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all ${sortBy === "update" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
             >
               <svg
@@ -120,7 +154,7 @@ Astro.response.headers.set(
               Latest Update
             </a>
             <a
-              href={`?${searchQuery ? `q=${encodeURIComponent(searchQuery)}&` : ""}sort=score`}
+              href={buildListUrl({ sort: "score" })}
               class={`flex flex-1 justify-center sm:flex-none items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-all ${sortBy === "score" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}
             >
               <svg
@@ -139,6 +173,29 @@ Astro.response.headers.set(
               Highest Rated
             </a>
           </div>
+          <a
+            href={buildListUrl({ audio: !audioOnly })}
+            class={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-all ${
+              audioOnly
+                ? "border-primary/40 bg-primary text-primary-foreground shadow-sm"
+                : "border-border/60 bg-muted/30 text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <svg
+              class="h-3.5 w-3.5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M3 14v3a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z"></path>
+              <path d="M16 12h1a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2z"></path>
+              <path d="M5 12V10a7 7 0 0 1 14 0v2"></path>
+            </svg>
+            Audio
+          </a>
         </div>
 
         <div class="text-sm text-muted-foreground">
@@ -249,14 +306,16 @@ Astro.response.headers.set(
           <p class="mt-2 text-sm text-muted-foreground max-w-sm">
             {searchQuery
               ? `We couldn't find any novels matching "${searchQuery}". Try adjusting your search.`
-              : "There are currently no novels in the library."}
+              : audioOnly
+                ? "There are currently no novels with chapter audio."
+                : "There are currently no novels in the library."}
           </p>
-          {searchQuery && (
+          {(searchQuery || audioOnly) && (
             <a
-              href="/novels"
+              href={searchQuery ? buildListUrl({ q: "" }) : "/novels"}
               class="mt-6 inline-flex h-10 items-center justify-center rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground transition hover:bg-primary/90"
             >
-              Clear search
+              {searchQuery ? "Clear search" : "View all novels"}
             </a>
           )}
         </div>
