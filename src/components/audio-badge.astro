@@ -1,0 +1,98 @@
+---
+interface Props {
+  variant?: "cover" | "inline" | "icon";
+  placement?: "top-right" | "bottom-right";
+  size?: "sm" | "md";
+  class?: string;
+}
+
+const {
+  variant = "inline",
+  placement = "top-right",
+  size = "md",
+  class: className,
+} = Astro.props;
+
+const coverSize = size === "sm" ? "h-5 w-5" : "h-6 w-6";
+const coverIconSize = size === "sm" ? "h-3 w-3" : "h-3.5 w-3.5";
+
+const coverPosition =
+  placement === "bottom-right" ? "right-2 bottom-2" : "right-2 top-2";
+---
+
+{
+  variant === "cover" ? (
+    <span
+      class:list={[
+        "absolute z-10 inline-flex items-center justify-center rounded-full bg-black/55 text-white shadow backdrop-blur-sm",
+        coverSize,
+        coverPosition,
+        className,
+      ]}
+      title="Audio available"
+      aria-label="Audio available"
+    >
+      <svg
+        class={coverIconSize}
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M3 14v3a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z" />
+        <path d="M16 12h1a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2z" />
+        <path d="M5 12V10a7 7 0 0 1 14 0v2" />
+      </svg>
+    </span>
+  ) : variant === "icon" ? (
+    <span
+      class:list={[
+        "inline-flex h-4 w-4 shrink-0 items-center justify-center text-primary",
+        className,
+      ]}
+      title="Audio available"
+      aria-label="Audio available"
+    >
+      <svg
+        class="h-3.5 w-3.5"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M3 14v3a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z" />
+        <path d="M16 12h1a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2z" />
+        <path d="M5 12V10a7 7 0 0 1 14 0v2" />
+      </svg>
+    </span>
+  ) : (
+    <span
+      class:list={[
+        "inline-flex items-center gap-1 rounded-full border border-border/70 bg-muted/50 px-2.5 py-0.5 text-xs font-medium text-foreground",
+        className,
+      ]}
+    >
+      <svg
+        class="h-3.5 w-3.5 text-primary"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M3 14v3a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z" />
+        <path d="M16 12h1a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2z" />
+        <path d="M5 12V10a7 7 0 0 1 14 0v2" />
+      </svg>
+      Audio
+    </span>
+  )
+}

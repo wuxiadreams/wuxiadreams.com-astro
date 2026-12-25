@@ -13,6 +13,7 @@ export type RankingItem = {
   score: number;
   bookmarkCount: number;
   chapterCount: number;
+  audioEnabled: boolean;
   updatedAt: Date;
   rankScore?: number;
 };
@@ -36,6 +37,7 @@ export async function fetchRankingData(
           score: novel.score,
           bookmarkCount: novel.bookmarkCount,
           chapterCount: novel.chapterCount,
+          audioEnabled: novel.audioEnabled,
           updatedAt: novel.updatedAt,
         })
         .from(novel)
@@ -56,6 +58,7 @@ export async function fetchRankingData(
           score: novel.score,
           bookmarkCount: novel.bookmarkCount,
           chapterCount: novel.chapterCount,
+          audioEnabled: novel.audioEnabled,
           updatedAt: novel.updatedAt,
         })
         .from(novel)
@@ -76,6 +79,7 @@ export async function fetchRankingData(
           score: novel.score,
           bookmarkCount: novel.bookmarkCount,
           chapterCount: novel.chapterCount,
+          audioEnabled: novel.audioEnabled,
           updatedAt: novel.updatedAt,
         })
         .from(novel)
@@ -96,6 +100,7 @@ export async function fetchRankingData(
           score: novel.score,
           bookmarkCount: novel.bookmarkCount,
           chapterCount: novel.chapterCount,
+          audioEnabled: novel.audioEnabled,
           updatedAt: novel.updatedAt,
         })
         .from(novel)
@@ -118,6 +123,7 @@ export async function fetchRankingData(
           score: novel.score,
           bookmarkCount: novel.bookmarkCount,
           chapterCount: novel.chapterCount,
+          audioEnabled: novel.audioEnabled,
           rankScore: ranking.score,
           updatedAt: novel.updatedAt,
         })

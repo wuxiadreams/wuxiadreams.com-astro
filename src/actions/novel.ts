@@ -125,6 +125,7 @@ export const novelActions = {
             title: chapter.title,
             number: chapter.number,
             wordCount: chapter.wordCount,
+            audioFileKey: chapter.audioFileKey,
             createdAt: chapter.createdAt,
           })
           .from(chapter)
@@ -161,6 +162,7 @@ export const novelActions = {
             score: novel.score,
             status: novel.status,
             chapterCount: novel.chapterCount,
+            audioEnabled: novel.audioEnabled,
             updatedAt: novel.updatedAt,
           })
           .from(novel)

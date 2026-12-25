@@ -4,6 +4,7 @@ import Layout from "@/layouts/layout.astro";
 import { actions } from "astro:actions";
 import { Image } from "astro:assets";
 import { formatImageUrl } from "@/lib/file";
+import AudioBadge from "@/components/audio-badge.astro";
 
 const { slug } = Astro.params;
 
@@ -134,6 +135,7 @@ Astro.response.headers.set(
                     {novel.status}
                   </span>
                 </div>
+                {novel.audioEnabled && <AudioBadge variant="cover" />}
                 {novel.cover ? (
                   <Image
                     src={formatImageUrl(r2Domain, novel.cover, novel.updatedAt)}

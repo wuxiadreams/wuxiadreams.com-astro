@@ -6,6 +6,7 @@ import { formatDate } from "@/lib/utils";
 import { formatImageUrl } from "@/lib/file";
 import { ChapterSettings } from "@/components/chapter-settings";
 import { ChapterAudioPlayer } from "@/components/chapter-audio-player";
+import AudioBadge from "@/components/audio-badge.astro";
 import { ChapterIndexDrawer } from "@/components/chapter-index-drawer";
 import { ChapterProgressTracker } from "@/components/chapter-progress-tracker";
 import { SyncProgressPrompt } from "@/components/sync-progress-prompt";
@@ -243,6 +244,14 @@ Astro.response.headers.set(
         <span class="flex items-center gap-1.5">
           {currentChapter.wordCount} words
         </span>
+        {
+          novelData.audioEnabled && (
+            <>
+              <span>•</span>
+              <AudioBadge />
+            </>
+          )
+        }
       </div>
 
       <div

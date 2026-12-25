@@ -6,6 +6,7 @@ import { Image } from "astro:assets";
 import { formatImageUrl } from "@/lib/file";
 import Layout from "@/layouts/layout.astro";
 import { ContinueReadingStrip } from "@/components/continue-reading-strip";
+import AudioBadge from "@/components/audio-badge.astro";
 
 const res = await Astro.callAction(actions.getHomeData, {});
 const data = res.data;
@@ -49,6 +50,7 @@ const featured = editorsPicks.map((novel: any) => {
     author: authorName,
     tag: tagName,
     cover: formatImageUrl(r2Domain, novel.cover, novel.updatedAt),
+    audioEnabled: Boolean(novel.audioEnabled),
   };
 });
 
@@ -199,8 +201,9 @@ Astro.response.headers.set(
                       {idx + 1}
                     </div>
                     <div class="min-w-0 flex-1">
-                      <div class="block truncate text-sm font-semibold group-hover:text-primary transition-colors">
-                        {item.title}
+                      <div class="flex items-center gap-1.5 text-sm font-semibold group-hover:text-primary transition-colors">
+                        <span class="truncate">{item.title}</span>
+                        {item.audioEnabled && <AudioBadge variant="icon" />}
                       </div>
                       <div class="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
                         <span class="truncate">{item.status}</span>
@@ -236,8 +239,9 @@ Astro.response.headers.set(
                       {idx + 1}
                     </div>
                     <div class="min-w-0 flex-1">
-                      <div class="block truncate text-sm font-semibold group-hover:text-primary transition-colors">
-                        {item.title}
+                      <div class="flex items-center gap-1.5 text-sm font-semibold group-hover:text-primary transition-colors">
+                        <span class="truncate">{item.title}</span>
+                        {item.audioEnabled && <AudioBadge variant="icon" />}
                       </div>
                       <div class="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
                         <span class="truncate">{item.status}</span>
@@ -310,7 +314,33 @@ Astro.response.headers.set(
               {/* Content */}
               <div class="relative z-20 flex h-full w-full flex-col justify-between p-4">
                 {/* Top: Tag */}
-                <div class="flex justify-end transform transition-transform duration-500 group-hover:-translate-y-1">
+                <div class="flex items-start justify-between gap-2 transform transition-transform duration-500 group-hover:-translate-y-1">
+                  {
+                    book.audioEnabled ? (
+                      <span
+                        class="inline-flex h-6 w-6 items-center justify-center rounded-full bg-black/55 text-white shadow backdrop-blur-sm"
+                        title="Audio available"
+                        aria-label="Audio available"
+                      >
+                        <svg
+                          class="h-3.5 w-3.5"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="M3 14v3a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z" />
+                          <path d="M16 12h1a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2z" />
+                          <path d="M5 12V10a7 7 0 0 1 14 0v2" />
+                        </svg>
+                      </span>
+                    ) : (
+                      <span />
+                    )
+                  }
                   <span class="inline-flex items-center rounded-full border border-white/20 bg-black/40 px-2.5 py-1 text-[10px] font-medium tracking-wider text-white/90 backdrop-blur-md">
                     {book.tag}
                   </span>
@@ -373,6 +403,7 @@ Astro.response.headers.set(
                     {novel.status}
                   </span>
                 </div>
+                {novel.audioEnabled && <AudioBadge variant="cover" />}
                 {novel.cover ? (
                   <Image
                     src={formatImageUrl(r2Domain, novel.cover, novel.updatedAt)}

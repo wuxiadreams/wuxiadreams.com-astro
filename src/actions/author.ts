@@ -73,6 +73,7 @@ export const authorActions = {
           score: novel.score,
           viewCount: novel.viewCount,
           chapterCount: novel.chapterCount,
+          audioEnabled: novel.audioEnabled,
           updatedAt: novel.updatedAt,
         })
         .from(novelAuthor)

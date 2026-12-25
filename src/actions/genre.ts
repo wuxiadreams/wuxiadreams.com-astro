@@ -115,6 +115,7 @@ export const genreActions = {
           score: novel.score,
           viewCount: novel.viewCount,
           chapterCount: novel.chapterCount,
+          audioEnabled: novel.audioEnabled,
           updatedAt: novel.updatedAt,
         })
         .from(novelCategory)

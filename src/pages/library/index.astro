@@ -8,6 +8,7 @@ import { formatDistanceToNow } from "date-fns";
 import * as schema from "@/db/schema";
 import { formatDate } from "@/lib/utils";
 import { formatImageUrl } from "@/lib/file";
+import AudioBadge from "@/components/audio-badge.astro";
 import { RemoveLibraryButton } from "@/components/remove-library-button";
 import {
   RemoveHistoryButton,
@@ -173,6 +174,9 @@ if (isAuthed && user) {
                           {novel.status}
                         </span>
                       </div>
+                      {novel.audioEnabled && (
+                        <AudioBadge variant="cover" placement="bottom-right" />
+                      )}
                       {novel.cover ? (
                         <Image
                           src={formatImageUrl(
@@ -244,6 +248,9 @@ if (isAuthed && user) {
                     class="flex h-full flex-col"
                   >
                     <div class="aspect-2/3 w-full overflow-hidden bg-muted relative">
+                      {novel.audioEnabled && (
+                        <AudioBadge variant="cover" placement="bottom-right" />
+                      )}
                       {novel.cover ? (
                         <Image
                           src={formatImageUrl(

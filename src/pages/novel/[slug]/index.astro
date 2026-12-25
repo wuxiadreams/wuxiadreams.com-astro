@@ -8,6 +8,7 @@ import { ContinueReadingButton } from "@/components/continue-reading-button";
 import Banner320X50 from "@/components/ads/banner-320x50.astro";
 import Banner728X90 from "@/components/ads/banner-728x90.astro";
 import { formatImageUrl } from "@/lib/file";
+import AudioBadge from "@/components/audio-badge.astro";
 
 const { slug } = Astro.params;
 const url = new URL(Astro.request.url);
@@ -189,11 +190,14 @@ Astro.response.headers.set(
 
           {/* 信息文本 */}
           <div class="flex flex-1 flex-col">
-            <h1
-              class="text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
-            >
-              {novelData.title}
-            </h1>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <h1
+                class="text-3xl font-bold tracking-tight text-foreground sm:text-4xl"
+              >
+                {novelData.title}
+              </h1>
+              {novelData.audioEnabled && <AudioBadge />}
+            </div>
 
             {
               novelData.titleAlt && (
@@ -386,8 +390,11 @@ Astro.response.headers.set(
                     href={`/novel/${novelData.slug}/chapter-${chapter.number}`}
                     class="group flex flex-col justify-between rounded-xl border border-border/50 bg-card p-4 transition hover:border-primary/50 hover:bg-muted/30"
                   >
-                    <span class="line-clamp-1 font-medium text-foreground group-hover:text-primary transition-colors">
-                      {chapter.title}
+                    <span class="flex items-center gap-1.5 font-medium text-foreground group-hover:text-primary transition-colors">
+                      <span class="line-clamp-1">{chapter.title}</span>
+                      {novelData.audioEnabled && chapter.audioFileKey && (
+                        <AudioBadge variant="icon" />
+                      )}
                     </span>
                     <div class="mt-2 flex items-center justify-between text-xs text-muted-foreground">
                       <span>{formatDate(chapter.createdAt)}</span>
@@ -642,6 +649,7 @@ Astro.response.headers.set(
                     class="group flex items-start gap-3 transition-colors"
                   >
                     <div class="relative w-12 h-16 shrink-0 overflow-hidden rounded-md border border-border/50 bg-muted">
+                      {n.audioEnabled && <AudioBadge variant="cover" size="sm" />}
                       {n.cover ? (
                         <Image
                           src={formatImageUrl(r2Domain, n.cover, n.updatedAt)}
