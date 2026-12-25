@@ -2,6 +2,7 @@
 import { ClientRouter } from "astro:transitions";
 import Header from "@/components/header.astro";
 import Footer from "@/components/footer.astro";
+import AudioPromoBanner from "@/components/audio-promo-banner.astro";
 import { AppToaster } from "@/components/app-toaster";
 import GoogleAnalytics from "@/components/analytics/google-analytics.astro";
 import MicrosoftClarity from "@/components/analytics/microsoft-clarity.astro";
@@ -96,6 +97,57 @@ const ogImage = new URL(image, Astro.site);
       // 2. 每次 View Transitions 切换页面后重新运行
       document.addEventListener("astro:after-swap", window.setupThemeToggle);
     </script>
+    <script is:inline data-astro-rerun>
+      (function () {
+        var AUDIO_PROMO_DISMISS_KEY = "wd-audio-promo-dismissed";
+
+        function applyAudioPromoState() {
+          var dismissed = false;
+          try {
+            dismissed = localStorage.getItem(AUDIO_PROMO_DISMISS_KEY) === "1";
+          } catch (e) {}
+          document.documentElement.toggleAttribute(
+            "data-audio-promo-dismissed",
+            dismissed,
+          );
+        }
+
+        function dismissAudioPromoBanner() {
+          try {
+            localStorage.setItem(AUDIO_PROMO_DISMISS_KEY, "1");
+          } catch (e) {}
+          applyAudioPromoState();
+        }
+
+        if (typeof window.setupAudioPromoBanner === "undefined") {
+          window.setupAudioPromoBanner = applyAudioPromoState;
+          document.addEventListener("click", function (event) {
+            var target = event.target;
+            var btn =
+              target && target.closest
+                ? target.closest("[data-audio-promo-dismiss]")
+                : null;
+            if (!btn) return;
+            dismissAudioPromoBanner();
+          });
+          document.addEventListener(
+            "astro:after-swap",
+            window.setupAudioPromoBanner,
+          );
+          document.addEventListener(
+            "astro:page-load",
+            window.setupAudioPromoBanner,
+          );
+        }
+
+        window.setupAudioPromoBanner();
+      })();
+    </script>
+    <style is:inline>
+      html[data-audio-promo-dismissed] #audio-promo-banner {
+        display: none;
+      }
+    </style>
 
     <script is:inline id="sharethis-script" type="text/javascript" defer
     ></script>
@@ -126,6 +178,7 @@ const ogImage = new URL(image, Astro.site);
       class="min-h-dvh bg-background text-foreground"
       transition:animate="none"
     >
+      <AudioPromoBanner />
       <Header />
       <slot />
       <Footer />

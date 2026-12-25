@@ -1,0 +1,63 @@
+---
+const promoEndsAt = Date.parse("2027-01-08T23:59:59+08:00");
+const showPromo = Date.now() <= promoEndsAt;
+---
+
+{
+  showPromo && (
+    <div
+      id="audio-promo-banner"
+      class="border-b border-primary/20 bg-primary text-primary-foreground"
+      role="region"
+      aria-label="New feature announcement"
+    >
+      <div class="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5">
+        <svg
+          class="h-4 w-4 shrink-0"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M3 14v3a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2z"></path>
+          <path d="M16 12h1a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2z"></path>
+          <path d="M5 12V10a7 7 0 0 1 14 0v2"></path>
+        </svg>
+        <p class="min-w-0 flex-1 text-sm leading-snug">
+          <span class="font-semibold">New:</span>
+          {" "}
+          Listen to chapter audio while you read.
+          <a
+            href="/novels?audio=1"
+            class="ml-1 font-semibold underline underline-offset-2 hover:no-underline"
+          >
+            Browse novels with audio
+          </a>
+        </p>
+        <button
+          type="button"
+          data-audio-promo-dismiss
+          class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-primary-foreground/80 transition hover:bg-primary-foreground/10 hover:text-primary-foreground"
+          aria-label="Dismiss announcement"
+        >
+          <svg
+            class="h-4 w-4"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M18 6 6 18"></path>
+            <path d="m6 6 12 12"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  )
+}
