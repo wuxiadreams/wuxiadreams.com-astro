@@ -35,10 +35,13 @@ export function ChapterAudioPlayer({
   const [rate, setRate] = useState(1);
   const [shouldAutoplay, setShouldAutoplay] = useState(false);
   const [speedOpen, setSpeedOpen] = useState(false);
+  // Create <audio> after mount so ClientRouter swaps don't leave it inert.
+  const [audioMounted, setAudioMounted] = useState(false);
 
   const progress = duration > 0 ? Math.min(currentTime / duration, 1) : 0;
 
   useEffect(() => {
+    setAudioMounted(true);
     const storedRate = readStoredRate();
     setRate(storedRate);
     const continueListening = sessionStorage.getItem(CONTINUE_STORAGE_KEY) === "1";
@@ -46,14 +49,25 @@ export function ChapterAudioPlayer({
   }, []);
 
   useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    audio.playbackRate = rate;
-  }, [rate]);
+    const stopForNavigation = () => {
+      audioRef.current?.pause();
+    };
+    document.addEventListener("astro:before-preparation", stopForNavigation);
+    return () => {
+      document.removeEventListener("astro:before-preparation", stopForNavigation);
+      audioRef.current?.pause();
+    };
+  }, []);
 
   useEffect(() => {
     const audio = audioRef.current;
-    if (!audio || !shouldAutoplay) return;
+    if (!audio) return;
+    audio.playbackRate = rate;
+  }, [rate, audioMounted]);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio || !shouldAutoplay || !audioMounted) return;
 
     const tryPlay = async () => {
       try {
@@ -65,7 +79,7 @@ export function ChapterAudioPlayer({
     };
 
     void tryPlay();
-  }, [shouldAutoplay, src]);
+  }, [shouldAutoplay, src, audioMounted]);
 
   useEffect(() => {
     if (!speedOpen) return;
@@ -174,21 +188,23 @@ export function ChapterAudioPlayer({
           border: 2px solid var(--background);
         }
       `}</style>
-      <audio
-        ref={audioRef}
-        src={src}
-        preload={shouldAutoplay ? "auto" : "none"}
-        onPlay={() => {
-          setIsPlaying(true);
-          sessionStorage.setItem(CONTINUE_STORAGE_KEY, "1");
-        }}
-        onPause={() => {
-          setIsPlaying(false);
-        }}
-        onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime)}
-        onLoadedMetadata={(event) => setDuration(event.currentTarget.duration)}
-        onEnded={handleEnded}
-      />
+      {audioMounted && (
+        <audio
+          ref={audioRef}
+          src={src}
+          preload={shouldAutoplay ? "auto" : "none"}
+          onPlay={() => {
+            setIsPlaying(true);
+            sessionStorage.setItem(CONTINUE_STORAGE_KEY, "1");
+          }}
+          onPause={() => {
+            setIsPlaying(false);
+          }}
+          onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime)}
+          onLoadedMetadata={(event) => setDuration(event.currentTarget.duration)}
+          onEnded={handleEnded}
+        />
+      )}
       <div className="rounded-[1.35rem] border border-border/55 bg-[color-mix(in_oklch,var(--card)_88%,var(--muted))] px-3 py-3 shadow-[0_10px_30px_-24px_rgba(40,28,18,0.45)] sm:px-4">
         <div className="mb-2 flex items-center justify-between gap-3 px-1">
           <p className="font-serif text-[13px] tracking-[0.14em] text-muted-foreground uppercase">
