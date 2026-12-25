@@ -69,7 +69,7 @@ export default function NovelTable() {
     "all" | "true" | "false"
   >("all");
   const [chapterUploadFilter, setChapterUploadFilter] = useState<
-    "all" | "uploaded" | "notUploaded"
+    "all" | "uploaded" | "notUploaded" | "audioEnabled" | "audioDisabled"
   >("all");
   const [isStatsLoading, setIsStatsLoading] = useState(false);
   const [statsDialogOpen, setStatsDialogOpen] = useState(false);
@@ -93,8 +93,15 @@ export default function NovelTable() {
   if (publishedFilter !== "all") {
     params.published = publishedFilter;
   }
-  if (chapterUploadFilter !== "all") {
+  if (
+    chapterUploadFilter === "uploaded" ||
+    chapterUploadFilter === "notUploaded"
+  ) {
     params.chapterUpload = chapterUploadFilter;
+  } else if (chapterUploadFilter === "audioEnabled") {
+    params.audioEnabled = "true";
+  } else if (chapterUploadFilter === "audioDisabled") {
+    params.audioEnabled = "false";
   }
 
   const queryString = new URLSearchParams(params).toString();
@@ -211,8 +218,8 @@ export default function NovelTable() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-2">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <Input
             placeholder="按小说名称、别名或 Slug 搜索..."
             value={searchQuery}
@@ -237,18 +244,27 @@ export default function NovelTable() {
           </Select>
           <Select
             value={chapterUploadFilter}
-            onValueChange={(value: "all" | "uploaded" | "notUploaded") => {
+            onValueChange={(
+              value:
+                | "all"
+                | "uploaded"
+                | "notUploaded"
+                | "audioEnabled"
+                | "audioDisabled",
+            ) => {
               setChapterUploadFilter(value);
               setCurrentPage(1);
             }}
           >
-            <SelectTrigger className="w-[120px]">
+            <SelectTrigger className="w-[168px]">
               <SelectValue placeholder="章节上传状态" />
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">全部小说</SelectItem>
               <SelectItem value="uploaded">已上传章节</SelectItem>
               <SelectItem value="notUploaded">未上传章节</SelectItem>
+              <SelectItem value="audioEnabled">已开启音频朗读</SelectItem>
+              <SelectItem value="audioDisabled">未开启音频朗读</SelectItem>
             </SelectContent>
           </Select>
           <RefreshCcw

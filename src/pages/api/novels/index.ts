@@ -170,6 +170,7 @@ export async function GET({
   const search = url.searchParams.get("search");
   const publishedFilter = url.searchParams.get("published");
   const chapterUploadFilter = url.searchParams.get("chapterUpload");
+  const audioEnabledFilter = url.searchParams.get("audioEnabled");
 
   const sortBy = url.searchParams.get("sortBy") || "createdAt";
   const sortOrder = url.searchParams.get("sortOrder") || "desc";
@@ -196,7 +197,19 @@ export async function GET({
     chapterUploadCondition = eq(novel.chapterCount, 0);
   }
 
-  const queryFilter = and(searchFilter, publishCondition, chapterUploadCondition);
+  let audioEnabledCondition = undefined;
+  if (audioEnabledFilter === "true") {
+    audioEnabledCondition = eq(novel.audioEnabled, true);
+  } else if (audioEnabledFilter === "false") {
+    audioEnabledCondition = eq(novel.audioEnabled, false);
+  }
+
+  const queryFilter = and(
+    searchFilter,
+    publishCondition,
+    chapterUploadCondition,
+    audioEnabledCondition,
+  );
 
   let orderByColumn;
   if (sortBy === "title") {
