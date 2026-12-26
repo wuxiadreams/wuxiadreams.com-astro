@@ -221,7 +221,7 @@ export function ChapterListDialog({
             查看/管理全部章节列表
           </Button>
         </DialogTrigger>
-        <DialogContent className="flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-5xl flex-col overflow-hidden">
+        <DialogContent className="flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-5xl flex-col overflow-hidden sm:max-w-5xl">
           <input
             ref={audioInputRef}
             type="file"
