@@ -221,10 +221,7 @@ export function ChapterListDialog({
             查看/管理全部章节列表
           </Button>
         </DialogTrigger>
-        <DialogContent
-          className="w-full md:min-w-4xl"
-          onInteractOutside={(e) => e.preventDefault()}
-        >
+        <DialogContent className="flex max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-5xl flex-col overflow-hidden">
           <input
             ref={audioInputRef}
             type="file"
@@ -232,15 +229,15 @@ export function ChapterListDialog({
             className="hidden"
             onChange={(event) => void handleAudioFileChange(event)}
           />
-          <DialogHeader>
+          <DialogHeader className="shrink-0 pr-8">
             <DialogTitle>章节列表</DialogTitle>
             <DialogDescription>
               当前小说总计 {totalCount} 个章节
             </DialogDescription>
           </DialogHeader>
 
-          <div className="max-w-full overflow-auto flex flex-col gap-4">
-            <Table>
+          <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-x-hidden overflow-y-auto">
+            <Table className="min-w-[820px]">
               <TableHeader>
                 <TableRow>
                   <TableHead className="w-[100px]">章节序号</TableHead>
@@ -301,62 +298,70 @@ export function ChapterListDialog({
                           </span>
                         )}
                       </TableCell>
-                      <TableCell className="flex flex-wrap items-center gap-2">
-                        <Button
-                          size="sm"
-                          variant={chapter.published ? "secondary" : "default"}
-                          className="text-sm cursor-pointer"
-                          disabled={
-                            statusMutation.isPending && currentId === chapter.id
-                          }
-                          onClick={() =>
-                            handleStatusChange(chapter.id, !!chapter.published)
-                          }
-                        >
-                          {statusMutation.isPending &&
-                            actionType === "status" &&
-                            chapter.id === currentId && (
-                              <Spinner className="mr-2 h-3 w-3" />
-                            )}
-                          {chapter.published ? "取消发布" : "发布"}
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="text-sm cursor-pointer"
-                          disabled={audioUploadingId === chapter.id}
-                          onClick={() => {
-                            setCurrentId(chapter.id);
-                            audioInputRef.current?.click();
-                          }}
-                        >
-                          {audioUploadingId === chapter.id && (
-                            <Spinner className="mr-2 h-3 w-3" />
-                          )}
-                          {chapter.audioFileKey ? "替换音频" : "上传音频"}
-                        </Button>
-                        {chapter.audioFileKey && (
+                      <TableCell>
+                        <div className="flex flex-wrap items-center gap-2">
                           <Button
                             size="sm"
-                            variant="secondary"
+                            variant={
+                              chapter.published ? "secondary" : "default"
+                            }
                             className="text-sm cursor-pointer"
-                            onClick={() => void handleDeleteAudio(chapter.id)}
+                            disabled={
+                              statusMutation.isPending &&
+                              currentId === chapter.id
+                            }
+                            onClick={() =>
+                              handleStatusChange(
+                                chapter.id,
+                                !!chapter.published,
+                              )
+                            }
                           >
-                            删除音频
+                            {statusMutation.isPending &&
+                              actionType === "status" &&
+                              chapter.id === currentId && (
+                                <Spinner className="mr-2 h-3 w-3" />
+                              )}
+                            {chapter.published ? "取消发布" : "发布"}
                           </Button>
-                        )}
-                        <Button
-                          size="sm"
-                          variant="destructive"
-                          className="text-sm cursor-pointer"
-                          onClick={() => {
-                            setActionType("delete");
-                            setCurrentId(chapter.id);
-                            setShowDelModal(true);
-                          }}
-                        >
-                          删除
-                        </Button>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="text-sm cursor-pointer"
+                            disabled={audioUploadingId === chapter.id}
+                            onClick={() => {
+                              setCurrentId(chapter.id);
+                              audioInputRef.current?.click();
+                            }}
+                          >
+                            {audioUploadingId === chapter.id && (
+                              <Spinner className="mr-2 h-3 w-3" />
+                            )}
+                            {chapter.audioFileKey ? "替换音频" : "上传音频"}
+                          </Button>
+                          {chapter.audioFileKey && (
+                            <Button
+                              size="sm"
+                              variant="secondary"
+                              className="text-sm cursor-pointer"
+                              onClick={() => void handleDeleteAudio(chapter.id)}
+                            >
+                              删除音频
+                            </Button>
+                          )}
+                          <Button
+                            size="sm"
+                            variant="destructive"
+                            className="text-sm cursor-pointer"
+                            onClick={() => {
+                              setActionType("delete");
+                              setCurrentId(chapter.id);
+                              setShowDelModal(true);
+                            }}
+                          >
+                            删除
+                          </Button>
+                        </div>
                       </TableCell>
                     </TableRow>
                   ))
