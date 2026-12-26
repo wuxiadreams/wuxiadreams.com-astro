@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Pause, Play } from "lucide-react";
+import { Loader2, Pause, Play } from "lucide-react";
 
 const PLAYBACK_RATES = [0.5, 0.75, 1, 1.25, 1.5, 2] as const;
 const RATE_STORAGE_KEY = "wd-chapter-audio-rate";
@@ -30,6 +30,7 @@ export function ChapterAudioPlayer({
 }) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [rate, setRate] = useState(1);
@@ -70,11 +71,14 @@ export function ChapterAudioPlayer({
     if (!audio || !shouldAutoplay || !audioMounted) return;
 
     const tryPlay = async () => {
+      setIsLoading(true);
       try {
         await audio.play();
         setIsPlaying(true);
       } catch {
         setIsPlaying(false);
+      } finally {
+        setIsLoading(false);
       }
     };
 
@@ -94,12 +98,15 @@ export function ChapterAudioPlayer({
     if (!audio) return;
 
     if (audio.paused) {
+      setIsLoading(true);
       try {
         await audio.play();
         setIsPlaying(true);
         sessionStorage.setItem(CONTINUE_STORAGE_KEY, "1");
       } catch {
         setIsPlaying(false);
+      } finally {
+        setIsLoading(false);
       }
     } else {
       audio.pause();
@@ -193,16 +200,30 @@ export function ChapterAudioPlayer({
           ref={audioRef}
           src={src}
           preload={shouldAutoplay ? "auto" : "none"}
+          onWaiting={() => setIsLoading(true)}
+          onPlaying={() => {
+            setIsPlaying(true);
+            setIsLoading(false);
+          }}
+          onCanPlay={() => setIsLoading(false)}
           onPlay={() => {
             setIsPlaying(true);
             sessionStorage.setItem(CONTINUE_STORAGE_KEY, "1");
           }}
           onPause={() => {
             setIsPlaying(false);
+            setIsLoading(false);
           }}
           onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime)}
           onLoadedMetadata={(event) => setDuration(event.currentTarget.duration)}
-          onEnded={handleEnded}
+          onEnded={() => {
+            setIsLoading(false);
+            handleEnded();
+          }}
+          onError={() => {
+            setIsLoading(false);
+            setIsPlaying(false);
+          }}
         />
       )}
       <div className="rounded-[1.35rem] border border-border/55 bg-[color-mix(in_oklch,var(--card)_88%,var(--muted))] px-3 py-3 shadow-[0_10px_30px_-24px_rgba(40,28,18,0.45)] sm:px-4">
@@ -256,11 +277,21 @@ export function ChapterAudioPlayer({
         <div className="flex items-center gap-3">
           <button
             type="button"
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[0_8px_18px_-10px_color-mix(in_oklch,var(--primary)_80%,black)] transition hover:brightness-105"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[0_8px_18px_-10px_color-mix(in_oklch,var(--primary)_80%,black)] transition hover:brightness-105 disabled:cursor-wait"
+            disabled={isLoading && !isPlaying}
             onClick={() => void togglePlay()}
-            aria-label={isPlaying ? "Pause audio" : "Play audio"}
+            aria-label={
+              isLoading
+                ? "Loading audio"
+                : isPlaying
+                  ? "Pause audio"
+                  : "Play audio"
+            }
+            aria-busy={isLoading}
           >
-            {isPlaying ? (
+            {isLoading ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : isPlaying ? (
               <Pause className="h-4 w-4" />
             ) : (
               <Play className="ml-0.5 h-4 w-4" />

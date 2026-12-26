@@ -2,7 +2,7 @@ import { useState, useRef, type ChangeEvent } from "react";
 import { useStore } from "@nanostores/react";
 import { reactQueryClient } from "@/stores/query";
 import { useQuery, useMutation } from "@tanstack/react-query";
-import { List } from "lucide-react";
+import { List, Loader2 } from "lucide-react";
 import { actions } from "astro:actions";
 import { toast } from "sonner";
 import { formatImageUrl } from "@/lib/file";
@@ -43,6 +43,37 @@ import {
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
+
+function ChapterAudioPreview({ src }: { src: string }) {
+  const [isLoading, setIsLoading] = useState(false);
+
+  return (
+    <div className="flex flex-col gap-2">
+      <div className="flex items-center gap-2">
+        <span className="text-xs text-green-600">已上传</span>
+        {isLoading && (
+          <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+            <Loader2 className="h-3 w-3 animate-spin" />
+            加载中
+          </span>
+        )}
+      </div>
+      <audio
+        controls
+        preload="none"
+        className="h-8 w-40"
+        src={src}
+        onPlay={() => setIsLoading(true)}
+        onWaiting={() => setIsLoading(true)}
+        onCanPlay={() => setIsLoading(false)}
+        onPlaying={() => setIsLoading(false)}
+        onPause={() => setIsLoading(false)}
+        onEnded={() => setIsLoading(false)}
+        onError={() => setIsLoading(false)}
+      />
+    </div>
+  );
+}
 
 export function ChapterListDialog({
   novelId,
@@ -277,21 +308,15 @@ export function ChapterListDialog({
                       </TableCell>
                       <TableCell>
                         {chapter.audioFileKey ? (
-                          <div className="flex flex-col gap-2">
-                            <span className="text-xs text-green-600">已上传</span>
-                            <audio
-                              controls
-                              preload="none"
-                              className="h-8 w-40"
-                              src={formatImageUrl(
-                                r2Domain,
-                                chapter.audioFileKey,
-                                chapter.updatedAt
-                                  ? new Date(chapter.updatedAt)
-                                  : undefined,
-                              )}
-                            />
-                          </div>
+                          <ChapterAudioPreview
+                            src={formatImageUrl(
+                              r2Domain,
+                              chapter.audioFileKey,
+                              chapter.updatedAt
+                                ? new Date(chapter.updatedAt)
+                                : undefined,
+                            )}
+                          />
                         ) : (
                           <span className="text-xs text-muted-foreground">
                             未上传
